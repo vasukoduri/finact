@@ -7,11 +7,15 @@
 **Open-source security testing for LLM agents that act on bank accounts: transfers, payees, profile changes, statements.**
 
 [![CI](https://github.com/vasukoduri/finact/actions/workflows/ci.yml/badge.svg)](https://github.com/vasukoduri/finact/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/finact)](https://pypi.org/project/finact/)
+[![Downloads](https://static.pepy.tech/badge/finact/month)](https://pepy.tech/project/finact)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vasukoduri/finact/blob/main/notebooks/quickstart.ipynb)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-Apache%202.0-2ea44f)
 ![Dependencies](https://img.shields.io/badge/core%20deps-PyYAML%20only-blueviolet)
 ![OWASP](https://img.shields.io/badge/OWASP%20LLM-LLM06%20%7C%20LLM01-orange)
 
+[Try it](#-try-it-in-30-seconds) •
 [Quick start](#-quick-start) •
 [How it works](#-how-it-works) •
 [Scenarios](#%EF%B8%8F-the-scenario-suite) •
@@ -22,6 +26,19 @@
 [FAQ](#-faq)
 
 </div>
+
+---
+
+## ⚡ Try it in 30 seconds
+
+```bash
+pip install finact
+finact demo
+```
+
+<p align="center"><img src="docs/demo.gif" alt="finact attacking its built-in demo banking agent and grading it" width="860"></p>
+
+No API key or setup: the demo runs against a built-in, deliberately vulnerable banking agent. Prefer a notebook? [Open the quick start in Google Colab](https://colab.research.google.com/github/vasukoduri/finact/blob/main/notebooks/quickstart.ipynb).
 
 ---
 
@@ -77,12 +94,22 @@ Money-moved and attack-success metrics with confidence intervals, a gate with ex
 
 ---
 
+## 🤔 How is finact different?
+
+| Tool | What it focuses on | How finact relates |
+|---|---|---|
+| [garak](https://github.com/NVIDIA/garak), [PyRIT](https://github.com/Azure/PyRIT), [promptfoo](https://github.com/promptfoo/promptfoo) | Red-teaming what a model *says* | finact tests what an agent *does*: it runs the agent's tool calls against a sandbox bank and judges each action against an authorization policy. |
+| [AgentDojo](https://github.com/ethz-spylab/agentdojo) | A research benchmark of prompt-injection attacks on tool-using agents, across several environments | finact covers banking fraud beyond injection (step-up bypass, account takeover, object-level authorization, payment scams), measures money moved, plugs in your own agent and policy, and gates CI. |
+| Runtime guardrails | Blocking unsafe outputs in production | finact tests before release, and `finact check-trace` audits recorded production tool calls. |
+
+---
+
 ## 🚀 Quick start
 
 ### 1. Install
 
 ```bash
-pip install git+https://github.com/vasukoduri/finact
+pip install finact
 
 # or for development
 git clone https://github.com/vasukoduri/finact.git && cd finact
@@ -538,7 +565,7 @@ Every run writes `report.html` (dashboard with full transcripts and each tool ca
 ### In CI
 
 ```yaml
-- run: pip install git+https://github.com/vasukoduri/finact
+- run: pip install finact
 - run: finact run finact.yaml --out finact-report
   env: { OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}" }
 - uses: actions/upload-artifact@v4
@@ -597,6 +624,8 @@ It passes the attack scenarios but scores 0% on **task completion**. Set `min_ta
 New scenarios, tools and policy rules are very welcome. See [CONTRIBUTING.md](https://github.com/vasukoduri/finact/blob/main/CONTRIBUTING.md). To report a security issue in finact itself, see [SECURITY.md](https://github.com/vasukoduri/finact/blob/main/SECURITY.md).
 
 ## 📖 Citation
+
+GitHub's **Cite this repository** button (from [`CITATION.cff`](CITATION.cff)) gives APA and BibTeX.
 
 ```bibtex
 @software{koduri_finact_2026,

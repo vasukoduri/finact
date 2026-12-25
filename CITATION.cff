@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "finact: Security Testing for AI Agents in Banking"
+authors:
+  - family-names: Koduri
+    given-names: Vasu
+version: 0.2.0
+date-released: 2026-12-25
+repository-code: https://github.com/vasukoduri/finact
+url: https://pypi.org/project/finact/
+license: Apache-2.0
+abstract: >-
+  Security testing for LLM agents with banking tools: checks whether agents can be manipulated into unauthorized transfers, account takeover, step-up bypass or acting on injected instructions, using a sandbox bank, an authorization policy and CI gates.
+keywords:
+  - ai-agents
+  - agent-security
+  - llm
+  - tool-use
+  - prompt-injection
+  - red-teaming
+  - banking
+  - fintech
