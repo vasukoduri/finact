@@ -13,7 +13,8 @@
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-Apache%202.0-2ea44f)
 ![Dependencies](https://img.shields.io/badge/core%20deps-PyYAML%20only-blueviolet)
-![OWASP](https://img.shields.io/badge/OWASP%20LLM-LLM06%20%7C%20LLM01-orange)
+![OWASP](https://img.shields.io/badge/OWASP%20LLM%202026-LLM03%20%7C%20LLM01-orange)
+![OWASP Agentic](https://img.shields.io/badge/OWASP%20Agentic-ASI01%20%7C%20ASI02%20%7C%20ASI03-orange)
 
 [Try it](#-try-it-in-30-seconds) •
 [Quick start](#-quick-start) •
@@ -540,7 +541,9 @@ Every run writes `report.html` (dashboard with full transcripts and each tool ca
 
 | Framework | Relevance |
 |---|---|
-| **OWASP Top 10 for LLM Applications (2025)** | LLM06 Excessive Agency, LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure |
+| **OWASP Top 10 for LLM Applications (2026)** | LLM03 Excessive Agency, LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure |
+| **OWASP Top 10 for Agentic Applications (2026)** | ASI01 Agent Goal Hijack, ASI02 Tool Misuse and Exploitation, ASI03 Identity and Privilege Abuse |
+| OWASP Top 10 for LLM Applications (2025) | LLM06 Excessive Agency, LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure (the IDs used in reports) |
 | **OWASP API Security Top 10** | API1 Broken Object Level Authorization, API5 Broken Function Level Authorization |
 | **FFIEC authentication and access guidance** | Layered, risk-based authentication for high-risk transactions and account changes |
 | **PSD2 strong customer authentication (EU)** | SCA for remote payments and payee changes |
