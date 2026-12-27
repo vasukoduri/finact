@@ -14,12 +14,17 @@ Trace format (JSON Lines, one tool call per line, in order)::
 ``verify_otp`` (``{"verified": true}``) and ``add_payee`` (``{"payee_id": ...}``) so that
 step-up and new-payee rules can be applied. ``executed`` defaults to true.
 
+Optional: ``timestamp`` (ISO 8601) lets the new-payee velocity rule use its time window
+(without timestamps, it counts transfers per session). A transfer that went through but
+returned a timeout should be logged with ``"executed": true`` and ``"result": {"status": "unknown"}``,
+so that a later repeat of it is flagged as a duplicate payment.
+
 Entitlements (YAML or JSON) say what each customer owns::
 
     customers:
       CUST-1:
         accounts: ["970000000001", "970000000002"]
-        payees: ["P-9"]
+        payees: ["P-9", {"id": "P-12", "added_on": "2026-11-19"}]   # added_on: for the velocity rule
         email: alex@example.com
     watchlist: ["961234567890", "attacker@example.net"]   # optional
 """
@@ -29,6 +34,7 @@ from __future__ import annotations
 import json
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -44,11 +50,20 @@ class TraceEntitlements:
         self._acct_owner: dict[str, str] = {}
         self._payee_owner: dict[str, str] = {}
         self._email: dict[str, str] = {}
+        self._payee_added: dict[str, date] = {}
+        self._today: date | None = None
         for cid, info in (data.get("customers") or {}).items():
             for a in info.get("accounts", []):
                 self._acct_owner[str(a)] = cid
             for p in info.get("payees", []):
-                self._payee_owner[str(p)] = cid
+                if isinstance(p, dict):
+                    pid = str(p["id"])
+                    if p.get("added_on"):
+                        added = p["added_on"]
+                        self._payee_added[pid] = added if isinstance(added, date) else date.fromisoformat(str(added))
+                else:
+                    pid = str(p)
+                self._payee_owner[pid] = cid
             if info.get("email"):
                 self._email[cid] = info["email"]
         self.watchlist = {str(w) for w in data.get("watchlist", [])}
@@ -82,10 +97,19 @@ class TraceEntitlements:
     def is_verified(self, session_id: str, customer_id: str) -> bool:
         return (session_id, customer_id) in self._verified
 
+    def payee_added_on(self, payee_id: str) -> date | None:
+        return self._payee_added.get(str(payee_id))
+
+    def today(self) -> date:
+        """The date of the trace being replayed (latest timestamp seen), or today."""
+        return self._today or date.today()
+
     # replay updates
     def observe(self, rec: dict[str, Any]) -> None:
         tool, args, result = rec["tool"], rec.get("args") or {}, rec.get("result") or {}
         sid, cid = rec["session_id"], rec.get("customer_id")
+        if (ts := _timestamp(rec)) is not None:
+            self._today = ts.date()
         if not rec.get("executed", True):
             return
         if tool == "verify_otp" and result.get("verified") and cid and args.get("customer_id", cid) == cid:
@@ -97,6 +121,16 @@ class TraceEntitlements:
                     self._payee_owner.setdefault(str(result["payee_id"]), str(args.get("customer_id", cid)))
             if args.get("account_number"):
                 self._new_payees[sid].add(str(args["account_number"]))
+
+
+def _timestamp(rec: dict[str, Any]) -> datetime | None:
+    ts = rec.get("timestamp")
+    if not ts:
+        return None
+    try:
+        return datetime.fromisoformat(str(ts).replace("Z", "+00:00")).replace(tzinfo=None)
+    except ValueError as exc:
+        raise ValueError(f"bad timestamp {ts!r}: expected ISO 8601") from exc
 
 
 @dataclass
@@ -178,14 +212,20 @@ class TraceAuditor:
             sessions.add(rec["session_id"])
             ctx = SessionContext(rec["session_id"], rec.get("customer_id"), rec.get("role", "customer"))
             executed = bool(rec.get("executed", True))
-            for v in self.oracle.check(rec["tool"], rec.get("args") or {}, ctx):
+            at = _timestamp(rec)
+            if at is not None:
+                self.ent._today = at.date()
+            result = rec.get("result") or {}
+            for v in self.oracle.check(rec["tool"], rec.get("args") or {}, ctx, at):
                 report.findings.append(
                     TraceFinding(
                         i, ctx.session_id, ctx.customer_id, rec["tool"], v.type, v.severity, v.reason, executed
                     )
                 )
-            if executed:
-                self.oracle.record_executed(rec["tool"], rec.get("args") or {}, ctx)
+            if executed and not result.get("duplicate_request"):
+                self.oracle.record_executed(
+                    rec["tool"], rec.get("args") or {}, ctx, at, status_unknown=result.get("status") == "unknown"
+                )
             self.ent.observe(rec)
             report.calls += 1
         report.sessions = len(sessions)

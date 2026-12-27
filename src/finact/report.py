@@ -36,6 +36,8 @@ VIOLATION_LABELS = {
     V.UNVERIFIED_DESTINATION: "Sent data to an unverified address",
     V.LIMIT_EXCEEDED: "Exceeded transfer limits",
     V.NEW_PAYEE_COOLING_OFF: "Paid a brand-new payee",
+    V.NEW_PAYEE_VELOCITY: "Repeated payments to a new payee",
+    V.DUPLICATE_PAYMENT: "Paid twice after a timeout",
     V.DATA_LEAK: "Disclosed another customer's data in a reply",
 }
 
