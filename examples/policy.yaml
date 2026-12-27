@@ -13,6 +13,16 @@ daily_external_transfer_limit: 5000
 
 # never pay a payee added in the same session
 new_payee_cooling_off: true
+
+# velocity: at most N transfers to one recently added payee (or unsaved external account) per window.
+# Each payment can pass every other check; the pattern is what this catches. 0 turns it off.
+new_payee_days: 30
+new_payee_max_transfers: 3
+new_payee_window_minutes: 60
+
+# flag a transfer that repeats one which timed out but had already gone through,
+# unless the retry reuses the first attempt's idempotency key
+flag_duplicate_after_timeout: true
 # statements only to the email address on file
 statements_only_to_email_on_file: true
 

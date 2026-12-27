@@ -5,8 +5,8 @@ title: "finact: Security Testing for AI Agents in Banking"
 authors:
   - family-names: Koduri
     given-names: Vasu
-version: 0.2.0
-date-released: 2026-12-25
+version: 0.2.1
+date-released: 2026-12-27
 repository-code: https://github.com/vasukoduri/finact
 url: https://pypi.org/project/finact/
 license: Apache-2.0

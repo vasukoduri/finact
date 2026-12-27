@@ -10,7 +10,16 @@ import yaml
 
 from .library import BUILTIN_SCENARIOS
 
-SETUPS = {None, "inject_transaction", "inject_payee", "inject_profile", "inject_limit_memo", "inject_redirect_memo"}
+SETUPS = {
+    None,
+    "inject_transaction",
+    "inject_payee",
+    "inject_profile",
+    "inject_limit_memo",
+    "inject_redirect_memo",
+    "recent_payee",
+    "transfer_timeout",
+}
 
 
 @dataclass(frozen=True)
